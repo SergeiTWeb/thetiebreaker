@@ -477,8 +477,8 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-              <div className="sm:col-span-3">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
+              <div className="md:col-span-3">
                 <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
                   {t.optionLabel}
                 </label>
@@ -495,7 +495,7 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
                 </select>
               </div>
 
-              <div className="sm:col-span-2">
+              <div className="md:col-span-2">
                 <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
                   {t.typeLabel}
                 </label>
@@ -509,7 +509,7 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
                 </select>
               </div>
 
-              <div className="sm:col-span-4">
+              <div className="md:col-span-3">
                 <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
                   {t.factorDescriptionLabel} <span className="text-red-600" aria-label={t.requiredLabel}>*</span>
                 </label>
@@ -540,7 +540,7 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
                 )}
               </div>
 
-              <div className="sm:col-span-2">
+              <div className="md:col-span-2">
                 <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
                   {t.weightShortLabel}
                 </label>
@@ -557,7 +557,7 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
                 </select>
               </div>
 
-              <div className="sm:col-span-1">
+              <div className="md:col-span-2">
                 <button
                   type="button"
                   onClick={handleAddDraftFactor}
