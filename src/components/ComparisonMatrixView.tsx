@@ -250,22 +250,22 @@ export const ComparisonMatrixView: React.FC<ComparisonMatrixViewProps> = ({
                         isLeader ? 'bg-blue-50/30 dark:bg-blue-950/20' : ''
                       }`}
                     >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-slate-900 dark:text-slate-100 font-semibold truncate">
+                      <div className="flex min-w-0 items-baseline justify-between gap-2">
+                        <span className="min-w-0 break-words text-slate-900 dark:text-slate-100 font-semibold">
                           {opt.name}
                         </span>
                         <span className="font-mono text-xs tabular-nums text-blue-700 dark:text-blue-400 shrink-0">
                           {optScore?.rawMatrixPoints} {t.ptsSuffix} ({optScore?.matrixScore.toFixed(0)}%)
                         </span>
                       </div>
-                      <div className="text-xs font-normal text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      <div className="break-words text-xs font-normal text-slate-500 dark:text-slate-400 mt-0.5">
                         {opt.tagline}
                       </div>
                     </th>
                   );
                 })}
                 <th className="py-3.5 px-3 w-10 border-l border-slate-200 dark:border-slate-800 text-center">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t.actionsLabel}</span>
                 </th>
               </tr>
             </thead>
@@ -385,7 +385,7 @@ export const ComparisonMatrixView: React.FC<ComparisonMatrixViewProps> = ({
                         type="button"
                         onClick={() => onDeleteCriterion(criterion.id)}
                         disabled={decision.criteria.length <= 1}
-                        aria-label={`Delete criterion ${criterion.name}`}
+                        aria-label={t.deleteCriterionLabel(criterion.name)}
                         className="text-slate-300 dark:text-slate-600 hover:text-red-600 dark:hover:text-red-400 disabled:opacity-30 transition-colors p-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

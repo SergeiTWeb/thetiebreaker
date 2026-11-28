@@ -113,7 +113,7 @@ export const SwotAnalysisView: React.FC<SwotAnalysisViewProps> = ({
 
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800">
+          <div className="flex max-w-full flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800">
             {decision.options.map((opt) => {
               const optSwotScore = scores.find((s) => s.option.id === opt.id)?.swotScore;
               return (
@@ -121,14 +121,14 @@ export const SwotAnalysisView: React.FC<SwotAnalysisViewProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setSelectedOptionId(opt.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap flex items-center gap-2 ${
+                  className={`flex max-w-[220px] items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-normal ${
                     selectedOptionId === opt.id
                       ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
-                  <span>{opt.name}</span>
-                  <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                  <span className="min-w-0 break-words">{opt.name}</span>
+                  <span className="shrink-0 font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                     {optSwotScore?.toFixed(0)}%
                   </span>
                 </button>
@@ -148,9 +148,9 @@ export const SwotAnalysisView: React.FC<SwotAnalysisViewProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex w-full min-w-0 flex-col items-start gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
           {activeOptionScore && (
-            <div className="flex items-center gap-3 text-xs">
+            <div className="flex max-w-full flex-wrap items-center gap-2 text-xs">
               <span className="text-emerald-700 dark:text-emerald-400 font-mono tabular-nums font-medium">
                 +{activeOptionScore.positiveSwotSum} S+O
               </span>
@@ -172,7 +172,7 @@ export const SwotAnalysisView: React.FC<SwotAnalysisViewProps> = ({
           <button
             type="button"
             onClick={() => setIsAdding(!isAdding)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex max-w-full items-center gap-1.5 break-words px-3.5 py-2 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors whitespace-normal"
           >
             <Plus className="w-3.5 h-3.5" />
             {t.addSwotFactorBtn}
@@ -372,7 +372,7 @@ export const SwotAnalysisView: React.FC<SwotAnalysisViewProps> = ({
                         }}
                         className="mt-2 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
                       >
-                        + Add {meta.title.toLowerCase()} factor
+                        {t.addQuadrantFactor(meta.title)}
                       </button>
                     </div>
                   ) : (
@@ -413,7 +413,7 @@ export const SwotAnalysisView: React.FC<SwotAnalysisViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onDeleteSwot(item.id)}
-                              aria-label="Delete SWOT item"
+                              aria-label={t.deleteSwotItemLabel}
                               className="text-slate-300 dark:text-slate-600 hover:text-red-600 dark:hover:text-red-400 transition-colors p-1 shrink-0"
                             >
                               <Trash2 className="w-3.5 h-3.5" />

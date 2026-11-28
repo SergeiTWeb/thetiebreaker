@@ -316,7 +316,7 @@ function makeFallbackDecision(
 }
 
 function mergeTranslatedStrings(source: unknown, translated: unknown, key = ''): unknown {
-  if (['id', 'optionId', 'type', 'quadrant', 'createdAt'].includes(key)) return source;
+  if (['id', 'optionId', 'type', 'quadrant', 'createdAt', 'contentLanguage'].includes(key)) return source;
   if (typeof source === 'string') return typeof translated === 'string' ? translated : source;
   if (Array.isArray(source)) {
     return source.map((item, index) => mergeTranslatedStrings(item, Array.isArray(translated) ? translated[index] : undefined));

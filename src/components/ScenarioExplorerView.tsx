@@ -58,14 +58,14 @@ export const ScenarioExplorerView: React.FC<ScenarioExplorerViewProps> = ({
           data.scenarios?.some((scenario) => scenario.optionId === option.id)
         )
       ) {
-        throw new Error('The analysis service did not return scenarios for every option.');
+        throw new Error(t.scenarioOptionError);
       }
       onUpdateScenarios(data.scenarios);
     } catch (err: unknown) {
       setScenarioError(
         err instanceof Error
           ? err.message
-          : 'Unable to regenerate scenarios. Please try again.'
+          : t.scenarioGenerationError
       );
     } finally {
       setRegenerating(false);
@@ -91,7 +91,7 @@ export const ScenarioExplorerView: React.FC<ScenarioExplorerViewProps> = ({
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800">
+          <div className="flex max-w-full flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200/80 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setSelectedOptionId('all')}
@@ -108,7 +108,7 @@ export const ScenarioExplorerView: React.FC<ScenarioExplorerViewProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setSelectedOptionId(opt.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap truncate max-w-[180px] ${
+                className={`max-w-[180px] break-words px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-normal ${
                   selectedOptionId === opt.id
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'

@@ -42,6 +42,20 @@ export const SensitivityVerdictView: React.FC<SensitivityVerdictViewProps> = ({
     null
   );
   const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
+  const [balanceReset, setBalanceReset] = useState(false);
+
+  const updateFrameworkWeight = (
+    framework: 'prosCons' | 'matrix' | 'swot',
+    weight: number
+  ) => {
+    setBalanceReset(false);
+    onUpdateFrameworkWeights({ ...frameworkWeights, [framework]: weight });
+  };
+
+  const resetFrameworkWeights = () => {
+    onUpdateFrameworkWeights({ prosCons: 1, matrix: 1, swot: 1 });
+    setBalanceReset(true);
+  };
 
   const leader = scores[0];
   const runnerUp = scores[1] || scores[0];
@@ -90,7 +104,7 @@ export const SensitivityVerdictView: React.FC<SensitivityVerdictViewProps> = ({
       setChallengeResult(data);
     } catch (err: unknown) {
       setChallengeError(
-        err instanceof Error ? err.message : 'Unable to reach the stress-test service.'
+        err instanceof Error ? err.message : t.stressTestError
       );
     } finally {
       setChallengeLoading(false);
@@ -234,90 +248,100 @@ export const SensitivityVerdictView: React.FC<SensitivityVerdictViewProps> = ({
 
           <div className="space-y-4">
             <div>
-              <div className="flex items-center justify-between text-xs mb-1.5">
+              <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-medium text-slate-800 dark:text-slate-200">
                   {t.mixerProsConsWeight}
                 </span>
-                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                <output className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                   {frameworkWeights.prosCons}x
-                </span>
+                </output>
               </div>
-              <input
-                type="range"
-                min={0}
-                max={5}
-                step={1}
-                value={frameworkWeights.prosCons}
-                onChange={(e) =>
-                  onUpdateFrameworkWeights({
-                    ...frameworkWeights,
-                    prosCons: Number(e.target.value),
-                  })
-                }
-                className="w-full bg-slate-200 dark:bg-slate-800 rounded-lg"
-              />
+              <div className="grid grid-cols-6 gap-1" role="group" aria-label={t.mixerProsConsWeight}>
+                {[0, 1, 2, 3, 4, 5].map((weight) => (
+                  <button
+                    key={weight}
+                    type="button"
+                    onClick={() => updateFrameworkWeight('prosCons', weight)}
+                    aria-label={`${t.mixerProsConsWeight}: ${weight}x`}
+                    aria-pressed={frameworkWeights.prosCons === weight}
+                    className={`rounded border py-1.5 text-xs font-mono font-semibold transition-colors ${
+                      frameworkWeights.prosCons === weight
+                        ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-500'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {weight}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-xs mb-1.5">
+              <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-medium text-slate-800 dark:text-slate-200">
                   {t.mixerMatrixWeight}
                 </span>
-                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                <output className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                   {frameworkWeights.matrix}x
-                </span>
+                </output>
               </div>
-              <input
-                type="range"
-                min={0}
-                max={5}
-                step={1}
-                value={frameworkWeights.matrix}
-                onChange={(e) =>
-                  onUpdateFrameworkWeights({
-                    ...frameworkWeights,
-                    matrix: Number(e.target.value),
-                  })
-                }
-                className="w-full bg-slate-200 dark:bg-slate-800 rounded-lg"
-              />
+              <div className="grid grid-cols-6 gap-1" role="group" aria-label={t.mixerMatrixWeight}>
+                {[0, 1, 2, 3, 4, 5].map((weight) => (
+                  <button
+                    key={weight}
+                    type="button"
+                    onClick={() => updateFrameworkWeight('matrix', weight)}
+                    aria-label={`${t.mixerMatrixWeight}: ${weight}x`}
+                    aria-pressed={frameworkWeights.matrix === weight}
+                    className={`rounded border py-1.5 text-xs font-mono font-semibold transition-colors ${
+                      frameworkWeights.matrix === weight
+                        ? 'border-blue-700 bg-blue-700 text-white dark:border-blue-500 dark:bg-blue-500'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {weight}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-xs mb-1.5">
+              <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-medium text-slate-800 dark:text-slate-200">
                   {t.mixerSwotWeight}
                 </span>
-                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                <output className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                   {frameworkWeights.swot}x
-                </span>
+                </output>
               </div>
-              <input
-                type="range"
-                min={0}
-                max={5}
-                step={1}
-                value={frameworkWeights.swot}
-                onChange={(e) =>
-                  onUpdateFrameworkWeights({
-                    ...frameworkWeights,
-                    swot: Number(e.target.value),
-                  })
-                }
-                className="w-full bg-slate-200 dark:bg-slate-800 rounded-lg"
-              />
+              <div className="grid grid-cols-6 gap-1" role="group" aria-label={t.mixerSwotWeight}>
+                {[0, 1, 2, 3, 4, 5].map((weight) => (
+                  <button
+                    key={weight}
+                    type="button"
+                    onClick={() => updateFrameworkWeight('swot', weight)}
+                    aria-label={`${t.mixerSwotWeight}: ${weight}x`}
+                    aria-pressed={frameworkWeights.swot === weight}
+                    className={`rounded border py-1.5 text-xs font-mono font-semibold transition-colors ${
+                      frameworkWeights.swot === weight
+                        ? 'border-violet-700 bg-violet-700 text-white dark:border-violet-500 dark:bg-violet-500'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {weight}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {t.resetBalanceHint}
+            <span className="text-xs text-slate-500 dark:text-slate-400" role="status">
+              {balanceReset ? t.methodologyResetSuccess : t.resetBalanceHint}
             </span>
             <button
               type="button"
-              onClick={() =>
-                onUpdateFrameworkWeights({ prosCons: 1, matrix: 1, swot: 1 })
-              }
+              onClick={resetFrameworkWeights}
               className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
             >
               {t.resetBalanceBtn}
@@ -496,8 +520,8 @@ export const SensitivityVerdictView: React.FC<SensitivityVerdictViewProps> = ({
                     >
                       <div className="space-y-1">
                         <div className="text-xs text-slate-500 dark:text-slate-400">
-                          <span className="font-medium text-slate-800 dark:text-slate-200 capitalize">
-                            SWOT {item.quadrant}
+                          <span className="font-medium text-slate-800 dark:text-slate-200">
+                            {t.navSwot}: {t.quadrants[item.quadrant].title}
                           </span>
                           <span>
                             {' '}

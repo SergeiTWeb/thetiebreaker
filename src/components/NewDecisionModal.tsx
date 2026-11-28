@@ -111,6 +111,42 @@ const QUICK_TEMPLATES = [
   },
 ];
 
+const QUICK_TEMPLATES_RU = [
+  {
+    label: 'Выбор карьеры',
+    dilemma: 'Продолжить работу как индивидуальный специалист или попробовать себя в роли руководителя команды?',
+    context: 'Мне нравится решать практические задачи и помогать коллегам. Я хочу выбрать направление для следующего этапа карьеры.',
+    options: ['Продолжить развиваться как специалист', 'Попробовать себя в руководстве'],
+    factors: [
+      { optionIndex: 0, type: 'pro' as const, title: 'Больше времени на самостоятельную работу', weight: 5 },
+      { optionIndex: 0, type: 'con' as const, title: 'Меньше возможностей наставлять всю команду', weight: 3 },
+      { optionIndex: 1, type: 'pro' as const, title: 'Больше возможностей развивать и поддерживать коллег', weight: 4 },
+    ],
+  },
+  {
+    label: 'Стратегия продукта',
+    dilemma: 'Запустить ограниченную первую версию продукта сейчас или сначала провести пилот?',
+    context: 'У команды есть работающий прототип. Мы хотим получить отзывы пользователей и при этом контролировать масштаб запуска.',
+    options: ['Запустить первую версию', 'Провести пилотный запуск'],
+    factors: [
+      { optionIndex: 0, type: 'pro' as const, title: 'Быстрее охватить больше пользователей и получить отзывы', weight: 4 },
+      { optionIndex: 0, type: 'con' as const, title: 'Меньше подробной обратной связи от небольшой группы', weight: 3 },
+      { optionIndex: 1, type: 'pro' as const, title: 'Сначала получить подробные отзывы небольшой группы', weight: 5 },
+    ],
+  },
+  {
+    label: 'Творческий проект',
+    dilemma: 'Создать историю в формате короткометражного фильма или сериального подкаста?',
+    context: 'У меня есть идея истории и небольшая группа людей, готовых помочь воплотить её в жизнь.',
+    options: ['Снять короткометражный фильм', 'Создать сериальный подкаст'],
+    factors: [
+      { optionIndex: 0, type: 'pro' as const, title: 'Раскрыть историю через визуальный ряд и актёрскую игру', weight: 4 },
+      { optionIndex: 0, type: 'con' as const, title: 'Сложно согласовать места и графики съёмок', weight: 4 },
+      { optionIndex: 1, type: 'pro' as const, title: 'Развивать историю по эпизодам в гибком формате', weight: 5 },
+    ],
+  },
+];
+
 export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
   isOpen,
   t,
@@ -119,39 +155,12 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
   onClose,
   onCreated,
 }) => {
-  const locale: string = language;
+  const locale = language;
+  const quickTemplates = language === 'ru' ? QUICK_TEMPLATES_RU : QUICK_TEMPLATES;
 
   const getDefaultOptionName = (index: number) => {
-    if (locale === 'ru') return `Вариант ${index + 1}`;
-    if (locale === 'fi') return `Vaihtoehto ${index + 1}`;
-    return `Option ${index + 1}`;
+    return locale === 'ru' ? `Вариант ${index + 1}` : `Option ${index + 1}`;
   };
-
-  const getLocalizedDecisionCategory = () => {
-    if (locale === 'ru') return 'Стратегическая модель решения';
-    if (locale === 'fi') return 'Strateginen päätösmalli';
-    return 'Strategic Decision';
-  };
-
-  const getLocalizedNow = () => {
-    if (locale === 'ru') return 'Только что';
-    if (locale === 'fi') return 'Juuri nyt';
-    return 'Just now';
-  };
-
-  const getLocalizedPrimaryPath = () =>
-    locale === 'ru'
-      ? 'Основной путь'
-      : locale === 'fi'
-        ? 'Ensisijainen vaihtoehto'
-        : 'Primary path';
-
-  const getLocalizedAlternativePath = () =>
-    locale === 'ru'
-      ? 'Альтернативный путь'
-      : locale === 'fi'
-        ? 'Vaihtoehtoinen reitti'
-        : 'Alternative path';
 
   const [dilemma, setDilemma] = useState(initialValues?.dilemma ?? '');
   const [context, setContext] = useState(initialValues?.context ?? '');
@@ -190,6 +199,9 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
   const [draftFactorType, setDraftFactorType] = useState<'pro' | 'con'>('pro');
   const [draftFactorOptionIdx, setDraftFactorOptionIdx] = useState<number>(0);
   const [draftFactorWeight, setDraftFactorWeight] = useState<number>(4);
+  const [draftFactorError, setDraftFactorError] = useState<string | null>(null);
+  const [dilemmaTouched, setDilemmaTouched] = useState(false);
+  const [optionError, setOptionError] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -207,13 +219,18 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
   };
 
   const handleRemoveOptionField = (idx: number) => {
-    if (optionsInput.length > 2) {
+    if (optionsInput.length > 1) {
       setOptionsInput((prev) => prev.filter((_, i) => i !== idx));
+      setOptionError(null);
     }
   };
 
   const handleAddDraftFactor = () => {
-    if (!draftFactorTitle.trim()) return;
+    if (!draftFactorTitle.trim()) {
+      setDraftFactorError(t.factorDescriptionRequiredError);
+      return;
+    }
+    setDraftFactorError(null);
     setUserProsCons((prev) => [
       ...prev,
       {
@@ -228,7 +245,21 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!dilemma.trim()) return;
+    setDilemmaTouched(true);
+
+    if (!dilemma.trim()) {
+      setError(t.decisionTitleRequiredError);
+      return;
+    }
+
+    const filledOptions = optionsInput.filter((option) => option.trim().length > 0);
+    if (filledOptions.length < 2) {
+      setOptionError(t.minimumOptionsError);
+      setError(t.minimumOptionsError);
+      return;
+    }
+
+    setOptionError(null);
 
     setLoading(true);
     setError(null);
@@ -247,9 +278,10 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
 
       const newModel: DecisionModel = {
         id: `dec-${Date.now()}`,
-        createdAt: getLocalizedNow(),
+        contentLanguage: language,
+        createdAt: t.justNow,
         title: data.title || dilemma.trim(),
-        category: data.category || getLocalizedDecisionCategory(),
+        category: data.category || t.decisionCategory,
         summary: data.summary || dilemma.trim(),
         analysisNotice: typeof data.analysisNotice === 'string' ? data.analysisNotice : undefined,
         options:
@@ -259,24 +291,14 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
                 {
                   id: 'opt-1',
                   name: optionsInput[0] || getDefaultOptionName(0),
-                  tagline: getLocalizedPrimaryPath(),
-                  description:
-                    locale === 'ru'
-                      ? 'Первый вариант решения.'
-                      : locale === 'fi'
-                        ? 'Ensimmäinen päätösvaihtoehto.'
-                        : 'First decision path',
+                  tagline: t.primaryPath,
+                  description: t.firstDecisionPathDescription,
                 },
                 {
                   id: 'opt-2',
                   name: optionsInput[1] || getDefaultOptionName(1),
-                  tagline: getLocalizedAlternativePath(),
-                  description:
-                    locale === 'ru'
-                      ? 'Второй вариант решения.'
-                      : locale === 'fi'
-                        ? 'Toinen päätösvaihtoehto.'
-                        : 'Second decision path',
+                  tagline: t.alternativePath,
+                  description: t.secondDecisionPathDescription,
                 },
               ],
         prosCons: Array.isArray(data.prosCons) ? data.prosCons : [],
@@ -294,13 +316,7 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
       onClose();
     } catch (err: unknown) {
       setError(
-        err instanceof Error
-          ? err.message
-          : locale === 'ru'
-            ? 'При анализе решения произошла непредвиденная ошибка.'
-            : locale === 'fi'
-              ? 'Päätöksen analysoinnissa tapahtui odottamaton virhe.'
-              : 'An unexpected error occurred while analyzing your decision.'
+        err instanceof Error ? err.message : t.unexpectedAnalysisError
       );
     } finally {
       setLoading(false);
@@ -325,7 +341,7 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
             onClick={onClose}
             disabled={loading}
             className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 rounded"
-            aria-label="Close modal"
+            aria-label={t.closeModalLabel}
           >
             <X className="w-4 h-4" />
           </button>
@@ -341,9 +357,9 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
               {t.loadSampleTemplateLabel}
             </span>
             <div className="flex flex-wrap gap-2">
-              {QUICK_TEMPLATES.map((tpl) => (
+              {quickTemplates.map((tpl, index) => (
                 <button
-                  key={tpl.label}
+                  key={index}
                   type="button"
                   onClick={() => {
                     setDilemma(tpl.dilemma);
@@ -362,17 +378,30 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
-              {t.step1DecisionLabel}
+              {t.step1DecisionLabel} <span className="text-red-600" aria-label={t.requiredLabel}>*</span>
             </label>
             <textarea
               required
               autoFocus={true}
               rows={2}
               value={dilemma}
-              onChange={(e) => setDilemma(e.target.value)}
+              onChange={(e) => {
+                setDilemma(e.target.value);
+                if (error && e.target.value.trim()) setError(null);
+              }}
+              onBlur={() => setDilemmaTouched(true)}
               placeholder={t.step1DecisionPlaceholder}
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-md text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+              aria-required="true"
+              aria-invalid={!dilemma.trim() && dilemmaTouched}
+              className={`w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-950 border rounded-md text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none ${
+                !dilemma.trim() && dilemmaTouched
+                  ? 'border-red-500 focus:border-red-600'
+                  : 'border-slate-200 dark:border-slate-800 focus:border-blue-600'
+              }`}
             />
+            {!dilemma.trim() && dilemmaTouched && (
+              <p className="mt-1 text-xs text-red-600">{t.decisionTitleRequiredError}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -398,16 +427,24 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
                   <input
                     type="text"
                     value={opt}
-                    onChange={(e) => handleOptionChange(idx, e.target.value)}
+                    onChange={(e) => {
+                      handleOptionChange(idx, e.target.value);
+                      setOptionError(null);
+                    }}
                     placeholder={`${t.optionLabel} ${idx + 1}`}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-md text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-600"
+                    aria-invalid={Boolean(optionError && !opt.trim())}
+                    className={`w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border rounded-md text-slate-900 dark:text-slate-100 focus:outline-none ${
+                      optionError && !opt.trim()
+                        ? 'border-red-500 focus:border-red-600'
+                        : 'border-slate-200 dark:border-slate-800 focus:border-blue-600'
+                    }`}
                   />
-                  {optionsInput.length > 2 && (
+                  {optionsInput.length > 1 && (
                     <button
                       type="button"
                       onClick={() => handleRemoveOptionField(idx)}
                       className="text-slate-400 hover:text-red-600 p-1.5"
-                      aria-label="Remove option"
+                      aria-label={t.removeOptionLabel}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -415,6 +452,9 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
                 </div>
               ))}
             </div>
+            {optionError && (
+              <p className="text-xs text-red-600">{optionError}</p>
+            )}
           </div>
 
           <button
@@ -423,7 +463,7 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
             aria-expanded={showManualFactors}
             className="text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
           >
-            {showManualFactors ? '− Hide manual factors' : '+ Add manual factors before generating (Optional)'}
+            {showManualFactors ? t.hideManualFactors : t.addManualFactors}
           </button>
 
           {showManualFactors && (
@@ -471,12 +511,15 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
 
               <div className="sm:col-span-4">
                 <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  {t.factorDescriptionLabel}
+                  {t.factorDescriptionLabel} <span className="text-red-600" aria-label={t.requiredLabel}>*</span>
                 </label>
                 <input
                   type="text"
                   value={draftFactorTitle}
-                  onChange={(e) => setDraftFactorTitle(e.target.value)}
+                  onChange={(e) => {
+                    setDraftFactorTitle(e.target.value);
+                    if (e.target.value.trim()) setDraftFactorError(null);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -484,8 +527,17 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
                     }
                   }}
                   placeholder={t.factorDescriptionPlaceholder}
-                  className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-slate-900 dark:text-slate-100"
+                  aria-required="true"
+                  aria-invalid={Boolean(draftFactorError)}
+                  className={`w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border rounded text-slate-900 dark:text-slate-100 ${
+                    draftFactorError
+                      ? 'border-red-500 focus:border-red-600'
+                      : 'border-slate-200 dark:border-slate-800 focus:border-blue-600'
+                  }`}
                 />
+                {draftFactorError && (
+                  <p className="mt-1 text-[11px] text-red-600">{draftFactorError}</p>
+                )}
               </div>
 
               <div className="sm:col-span-2">
@@ -509,10 +561,11 @@ export const NewDecisionModal: React.FC<NewDecisionModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddDraftFactor}
-                  className="w-full py-1.5 px-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded transition-colors flex items-center justify-center"
+                  className="w-full py-1.5 px-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded transition-colors flex items-center justify-center gap-1.5"
                   title={t.addBtn}
                 >
                   <Plus className="w-4 h-4" />
+                  <span>{t.addBtn}</span>
                 </button>
               </div>
             </div>

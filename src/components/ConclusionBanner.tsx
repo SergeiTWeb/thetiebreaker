@@ -21,29 +21,29 @@ export const ConclusionBanner: React.FC<ConclusionBannerProps> = ({
             {t.theDecisionShouldBe} {scores[0].option.name}
           </strong>
           <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
-            Score: {scores[0].compositeScore.toFixed(1)}/100
+            {t.scoreLabel} {scores[0].compositeScore.toFixed(1)}/100
           </span>
         </div>
         <p className="text-xs text-slate-600 dark:text-slate-400">
-          Leading primarily due to strength in {topFactor}.
+          {t.leadingReason(topFactor)}
         </p>
-        <div className="space-y-2" aria-label="Score comparison">
+        <div className="space-y-2" aria-label={t.scoreComparisonLabel}>
           {scores.slice(0, 2).map((score, index) => (
-            <div key={score.option.id} className="flex items-center gap-3 text-xs">
+            <div key={score.option.id} className="flex flex-wrap items-center gap-3 text-xs sm:flex-nowrap">
               <span
-                className={`w-32 truncate ${
+                className={`min-w-0 basis-full whitespace-normal break-words sm:basis-auto sm:flex-[0_1_45%] ${
                   index === 0
                     ? 'text-sm font-semibold text-slate-900 dark:text-slate-100'
                     : 'text-xs text-slate-600 dark:text-slate-400'
                 }`}
                 title={score.option.name}
               >
-                {index === 0 ? 'Winner' : 'Runner-up'}: {score.option.name}
+                {index === 0 ? t.winnerLabel : t.runnerUpLabel}: {score.option.name}
               </span>
               <div
                 className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
                 role="progressbar"
-                aria-label={`${score.option.name} score`}
+                aria-label={t.scoreAriaLabel(score.option.name)}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={score.compositeScore}

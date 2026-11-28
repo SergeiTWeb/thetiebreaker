@@ -84,9 +84,9 @@ export function computeOptionScores(
       Math.round(Math.min(65, Math.max(8, worstRaw * 0.75 + matrixScore * 0.25)) * 10) / 10;
 
     const scenarioProj = decision.scenarios?.find((s) => s.optionId === option.id);
-    const pBest = (scenarioProj?.bestCase.probabilityPercent ?? 25) / 100;
-    const pLikely = (scenarioProj?.mostLikelyCase.probabilityPercent ?? 55) / 100;
-    const pWorst = (scenarioProj?.worstCase.probabilityPercent ?? 20) / 100;
+    const pBest = (scenarioProj?.bestCase?.probabilityPercent ?? 25) / 100;
+    const pLikely = (scenarioProj?.mostLikelyCase?.probabilityPercent ?? 55) / 100;
+    const pWorst = (scenarioProj?.worstCase?.probabilityPercent ?? 20) / 100;
     const pSum = pBest + pLikely + pWorst || 1;
 
     const scenarioExpectedScore =

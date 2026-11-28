@@ -60,6 +60,7 @@ export interface OptionScenarioProjection {
 
 export interface DecisionModel {
   id: string;
+  contentLanguage?: 'en' | 'ru';
   title: string;
   category: string;
   createdAt: string;

@@ -25,6 +25,7 @@ Instead of relying on gut feeling, TieBreaker applies five distinct analytical f
 
 - **Real-Time Composite Scoring**: A unified 0–100 scoring engine that instantly recalculates as weights are adjusted.
 - **Modern, Accessible UI**: Clean, minimalist interface with persistent Light/Dark mode support and responsive Tailwind CSS v4 styling.
+- **Bilingual Interface**: Switch between English and Russian; the selected interface language is remembered, used for generated analysis, and applied to saved decision content when switched.
 - **Local-First Persistence**: All decision dossiers are securely saved to `localStorage`, ensuring zero data loss between sessions.
 - **AI Synthesis Fallbacks**: Multi-tier Gemini API integration with graceful deterministic fallbacks if the API is unreachable.
 

@@ -12,6 +12,59 @@ test('normalizeToFiveScale clamps values outside the 1-5 range', () => {
   assert.equal(normalizeToFiveScale(2.2), 2);
 });
 
+test('computeOptionScores uses default scenario probabilities when a scenario case is missing', () => {
+  const decision: DecisionModel = {
+    id: 'decision',
+    title: 'Decision',
+    category: 'Test',
+    createdAt: '2026-01-01',
+    summary: '',
+    options: [
+      { id: 'a', name: 'Option A', tagline: '', description: '' },
+      { id: 'b', name: 'Option B', tagline: '', description: '' },
+    ],
+    prosCons: [],
+    criteria: [],
+    swot: [],
+    scenarios: [
+      {
+        optionId: 'a',
+        bestCase: {
+          headline: '',
+          narrative: '',
+          weightedImpactAnalysis: '',
+          keyDriverOrContingency: '',
+          probabilityPercent: 25,
+        },
+        mostLikelyCase: {
+          headline: '',
+          narrative: '',
+          weightedImpactAnalysis: '',
+          keyDriverOrContingency: '',
+          probabilityPercent: 55,
+        },
+        worstCase: {
+          headline: '',
+          narrative: '',
+          weightedImpactAnalysis: '',
+          keyDriverOrContingency: '',
+          probabilityPercent: 20,
+        },
+      },
+    ],
+    blindSpots: [],
+  };
+  const scenario = decision.scenarios?.[0];
+  assert.ok(scenario);
+  Reflect.set(scenario, 'bestCase', undefined);
+
+  const scores = computeOptionScores(decision);
+  const optionScore = scores.find((score) => score.option.id === 'a');
+
+  assert.ok(optionScore);
+  assert.ok(Number.isFinite(optionScore.scenarioExpectedScore));
+});
+
 test('adding a positive factor changes the option outcome even when existing evidence is all positive', () => {
   const decision: DecisionModel = {
     id: 'decision',
